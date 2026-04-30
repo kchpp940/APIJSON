@@ -1451,6 +1451,12 @@ public abstract class AbstractParser<T, M extends Map<String, Object>, L extends
 					isExtract = false;
 
 					list.set(0, fo);  // 不知道为啥第 0 项也加了 @RAW@LIST
+					
+					if (Desensitizer.hasDesensitizationRules() && arrTableKey != null) {
+						Map<String, String> aliasToColumn = Desensitizer.parseColumnAliasMap(config);
+						Desensitizer.desensitizeList(list, arrTableKey, aliasToColumn);
+					}
+					
 					response.addAll(list);  // List<Map<String, Object>> cannot match List<Object>   response = JSON.createJSONArray(list);
 
 					long endTime = System.currentTimeMillis();  // 0ms
