@@ -1067,12 +1067,6 @@ public abstract class AbstractObjectParser<T, M extends Map<String, Object>, L e
 
 		onFunctionResponse("+");
 
-		if (Desensitizer.hasDesensitizationRules() && isTable && table != null
-				&& RequestMethod.isQueryMethod(method)) {
-			Map<String, String> aliasToColumn = Desensitizer.parseColumnAliasMap(sqlConfig);
-			Desensitizer.desensitizeObject(response, table, aliasToColumn);
-		}
-
 		onComplete();
 
 		return response;
