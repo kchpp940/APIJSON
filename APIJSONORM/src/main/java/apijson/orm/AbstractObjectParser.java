@@ -1075,18 +1075,51 @@ public abstract class AbstractObjectParser<T, M extends Map<String, Object>, L e
 
 	@Override
 	public void onFunctionResponse(String type) throws Exception {
-		Map<String, String> map = functionMap == null ? null : functionMap.get(type);
+		executeFunctionsByTiming(type);
+	}
 
-		//解析函数function
-		Set<Entry<String, String>> functionSet = map == null ? null : map.entrySet();
-		if (functionSet != null && functionSet.isEmpty() == false) {
-            boolean isMinus = "-".equals(type);
-			M json = isMinus ? sqlRequest : response; // key-():function 是实时执行，而不是在这里批量执行
-
-			for (Entry<String, String> entry : functionSet) {
-                parseFunction(entry.getKey(), entry.getKey(), entry.getValue(), this.type == TYPE_ITEM ? path : parentPath, name, json, isMinus);
-			}
+	/**
+	 * 按执行时机执行函数
+	 * @param type 执行时机类型："-" (SQL执行前)、"0" (SQL执行后、子对象解析前)、"+" (子对象解析后)
+	 * @throws Exception
+	 */
+	protected void executeFunctionsByTiming(String type) throws Exception {
+		if (hasFunctionsForTiming(type) == false) {
+			return;
 		}
+
+		Map<String, String> map = functionMap.get(type);
+		Set<Entry<String, String>> functionSet = map.entrySet();
+
+		boolean isMinus = isFunctionTimingBeforeSQL(type);
+		M json = isMinus ? sqlRequest : response;
+
+		for (Entry<String, String> entry : functionSet) {
+			parseFunction(entry.getKey(), entry.getKey(), entry.getValue(),
+					this.type == TYPE_ITEM ? path : parentPath, name, json, isMinus);
+		}
+	}
+
+	/**
+	 * 判断是否有指定时机的函数
+	 * @param type 执行时机类型
+	 * @return true 如果有指定时机的函数
+	 */
+	protected boolean hasFunctionsForTiming(String type) {
+		if (functionMap == null || functionMap.isEmpty()) {
+			return false;
+		}
+		Map<String, String> map = functionMap.get(type);
+		return map != null && map.isEmpty() == false;
+	}
+
+	/**
+	 * 判断是否为 SQL 执行前的时机（type = "-"）
+	 * @param type 执行时机类型
+	 * @return true 如果是 SQL 执行前的时机
+	 */
+	protected boolean isFunctionTimingBeforeSQL(String type) {
+		return "-".equals(type);
 	}
 
 

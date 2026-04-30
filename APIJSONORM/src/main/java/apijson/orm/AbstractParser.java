@@ -2587,14 +2587,42 @@ public abstract class AbstractParser<T, M extends Map<String, Object>, L extends
 	 * @return
 	 */
 	public RequestMethod getRealMethod(RequestMethod method, String key, Object value) {
-		if (method == CRUD && (value instanceof Map<?, ?> || value instanceof List<?>)) {
+		return resolveMethodForCrudMode(method, key, value);
+	}
+
+	/**
+	 * 为 CRUD 模式解析方法
+	 * @param method 当前方法
+	 * @param key 对象 key
+	 * @param value 对象值
+	 * @return 解析后的方法
+	 */
+	protected RequestMethod resolveMethodForCrudMode(RequestMethod method, String key, Object value) {
+		if (isCrudMethod(method) && isMapOrList(value)) {
 			Map<String, Object> attrMap = keyObjectAttributesMap.get(key);
 			Object _method = attrMap == null ? null : attrMap.get(KEY_METHOD);
 			if (_method instanceof RequestMethod) {
 				return (RequestMethod) _method;
 			}
 		}
-
 		return method;
+	}
+
+	/**
+	 * 判断是否为 CRUD 方法
+	 * @param method 请求方法
+	 * @return true 如果是 CRUD 方法
+	 */
+	protected boolean isCrudMethod(RequestMethod method) {
+		return method == RequestMethod.CRUD;
+	}
+
+	/**
+	 * 判断对象是否为 Map 或 List
+	 * @param value 对象值
+	 * @return true 如果是 Map 或 List
+	 */
+	private boolean isMapOrList(Object value) {
+		return value instanceof Map<?, ?> || value instanceof List<?>;
 	}
 }
